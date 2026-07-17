@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MECCHA CHAMELEON — 3-Way Recreation Comparison</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--acc:#7ddb3a;--acc2:#3effd0;--bg:#0c1210;--ink:#e8f0e4;--panel:#141c18;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:radial-gradient(1200px 700px at 50% 0%,#1c2a17 0%,#0c1210 55%,#05080a 100%);
+       color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:48px 20px;}
+  .wrap{max-width:960px;margin:0 auto;}
+  h1{font-size:44px;font-weight:800;letter-spacing:1px;text-align:center;
+     background:linear-gradient(90deg,#8fe23a,#3effd0 45%,#e2d43a 80%,#e23bb2);
+     -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{text-align:center;color:#9db894;margin:10px 0 40px;font-size:15px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;}
+  .card{background:var(--panel);border:1px solid #2c3a2c;border-radius:14px;padding:26px 22px;
+        display:flex;flex-direction:column;gap:14px;transition:.15s;}
+  .card:hover{border-color:var(--acc);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.5);}
+  .card h2{font-size:22px;}
+  .badge{font-size:12px;color:#0c1210;background:var(--acc);padding:3px 10px;border-radius:20px;
+         font-weight:700;width:fit-content;letter-spacing:.5px;}
+  .card p{color:#a9bca1;font-size:14px;line-height:1.5;flex:1;}
+  .btn{display:inline-block;text-align:center;background:linear-gradient(135deg,#3f7a1c,#67b52e);
+       border:1px solid #8de24f;color:#fff;padding:11px 18px;border-radius:9px;font-weight:700;
+       text-decoration:none;letter-spacing:.3px;}
+  .btn:hover{filter:brightness(1.12);}
+  .btn.soon{background:#1c2620;border-color:#3b5232;color:#7d8f77;cursor:not-allowed;}
+  footer{text-align:center;color:#5f6f5a;margin-top:44px;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🦎 MECCHA CHAMELEON</h1>
+  <p class="sub">Same brief, three AIs. A side-by-side recreation comparison by Triman Kaur.</p>
+  <div class="grid">
+    <div class="card">
+      <span class="badge">CLAUDE</span>
+      <h2>Claude Fable</h2>
+      <p>WebGL camouflage party game built with Claude. Full 3D world, bots, and color-picker hiding.</p>
+      <a class="btn" href="./claude/">▶ Play</a>
+    </div>
+    <div class="card">
+      <span class="badge">GROK</span>
+      <h2>Grok (xAI)</h2>
+      <p>Recreation built with Grok, served locally via Vite. Deployed build coming here.</p>
+      <a class="btn soon" href="./grok/">Coming soon</a>
+    </div>
+    <div class="card">
+      <span class="badge">CHATGPT</span>
+      <h2>ChatGPT</h2>
+      <p>“Recreate MECCHA CHAMELEON” build from ChatGPT. Deployed build coming here.</p>
+      <a class="btn soon" href="./chatgpt/">Coming soon</a>
+    </div>
+  </div>
+  <footer>Hosted on GitHub Pages · github.com/triman16/meccha-chameleon-comparison</footer>
+</div>
+</body>
+</html>

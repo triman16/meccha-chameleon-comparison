@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CAMO CHAMELEON — fan tribute</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --acc:#7ddb3a; --acc2:#3effd0; --bg:#101418; --panel:rgba(16,20,24,.86);
+    --red:#e23b3b; --ink:#e8f0e4;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; user-select:none;}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);}
+  canvas#gl{position:fixed;inset:0;display:block;}
+  .hidden{display:none !important;}
+
+  /* ------- generic panel/button ------- */
+  .panel{background:var(--panel);border:1px solid #2c3a2c;border-radius:12px;padding:18px 22px;backdrop-filter:blur(6px);box-shadow:0 10px 40px rgba(0,0,0,.5);}
+  .btn{display:inline-block;background:#1c2620;border:1px solid #3b5232;color:var(--ink);
+       padding:10px 18px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:.3px;transition:.12s;}
+  .btn:hover{background:#28381f;border-color:var(--acc);color:#d9ffb0;transform:translateY(-1px);}
+  .btn.big{font-size:18px;padding:13px 26px;width:260px;text-align:center;}
+  .btn.acc{background:linear-gradient(135deg,#3f7a1c,#67b52e);border-color:#8de24f;color:#fff;}
+  .btn.acc:hover{filter:brightness(1.12);}
+  .btn.danger{border-color:#7a2c2c;} .btn.danger:hover{border-color:var(--red);color:#ffb0b0;background:#381f1f;}
+  select,input[type=text],input[type=number]{background:#0c1210;color:var(--ink);border:1px solid #33452c;border-radius:7px;padding:8px 10px;font-size:15px;outline:none;}
+  select:focus,input:focus{border-color:var(--acc);}
+  label.row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:9px 0;font-size:14.5px;color:#c8d6c0;}
+  h1,h2,h3{font-weight:800;}
+  .muted{color:#8ea287;font-size:12.5px;}
+
+  /* ------- title menu ------- */
+  #menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+        background:radial-gradient(1200px 700px at 50% 30%, #1c2a17 0%, #0c1210 60%, #05080a 100%);z-index:40;}
+  #menu .logo{ text-align:center;margin-bottom:10px;}
+  #menu .logo h1{font-size:56px;letter-spacing:2px;line-height:1;
+     background:linear-gradient(90deg,#8fe23a,#3effd0 45%,#e2d43a 80%,#e23bb2);-webkit-background-clip:text;background-clip:text;color:transparent;
+     filter:drop-shadow(0 4px 14px rgba(120,220,60,.35));}
+  #menu .logo .eye{display:inline-block;transform:translateY(4px);}
+  #menu .logo p{margin-top:8px;color:#9db894;font-size:14px;letter-spacing:1px;}
+  #menu .logo p b{color:#d9ffb0;}
+  .menuCol{display:flex;flex-direction:column;gap:10px;align-items:center;}
+  .sub{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:45;background:rgba(4,8,6,.55);}
+  .sub .panel{width:430px;max-width:94vw;max-height:92vh;overflow:auto;}
+  .sub h2{margin-bottom:12px;color:#d9ffb0;font-size:22px;}
+  .subBtns{display:flex;gap:10px;margin-top:16px;justify-content:flex-end;}
+  #partyCode{font-size:34px;letter-spacing:9px;text-align:center;color:var(--acc2);font-weight:800;margin:10px 0;font-family:Consolas,monospace;}
+  #joinCode{width:100%;font-size:26px;letter-spacing:8px;text-align:center;text-transform:uppercase;font-family:Consolas,monospace;}
+  #lobbyList{margin:10px 0;display:flex;flex-direction:column;gap:5px;}
+  .lobbyRow{display:flex;justify-content:space-between;background:#131b16;border:1px solid #26331f;border-radius:7px;padding:7px 12px;font-size:14px;}
+  .lobbyRow .role{color:#ffb0b0;} .lobbyRow .role.h{color:#b9e8a5;}
+  kbd{background:#222d24;border:1px solid #44553c;border-bottom-width:3px;border-radius:5px;padding:1px 7px;font-size:12.5px;font-family:Consolas,monospace;color:#d9ffb0;}
+  #help table{width:100%;border-collapse:collapse;font-size:14px;}
+  #help td{padding:5px 4px;border-bottom:1px solid #1e2a1e;color:#c8d6c0;}
+
+  /* ------- HUD ------- */
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:20;}
+  #topbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-start;gap:14px;}
+  .iconRow{display:flex;gap:3px;margin-top:14px;}
+  .picon{width:16px;height:26px;opacity:.95;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7));}
+  #hourglass{display:flex;flex-direction:column;align-items:center;min-width:90px;}
+  #hgIcon{font-size:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8));}
+  #timeLeft{font-size:30px;font-weight:800;text-shadow:0 2px 6px #000;line-height:1;}
+  #phaseLabel{font-size:13px;color:#eaf5df;text-shadow:0 1px 4px #000;margin-top:2px;}
+  #phaseLabelJp{font-size:11px;color:#bcd3ae;text-shadow:0 1px 4px #000;}
+  #remain{position:absolute;right:26px;bottom:18px;text-align:right;text-shadow:0 3px 10px #000;}
+  #remain .n{font-size:74px;font-weight:900;line-height:.9;}
+  #remain .t{font-size:14px;color:#dfeee0;} #remain .tj{font-size:11px;color:#a9c39d;}
+  #crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;color:#fff;opacity:.8;text-shadow:0 1px 3px #000;}
+  #hints{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;}
+  .hint{background:rgba(10,14,10,.6);border:1px solid #3b5232;border-radius:6px;padding:3px 9px;font-size:12px;color:#cfe4c2;}
+  #sideKeys{position:absolute;right:18px;top:34%;display:flex;flex-direction:column;gap:10px;align-items:flex-end;}
+  .skey{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#e2eee2;text-shadow:0 1px 3px #000;}
+  .skey .k{background:rgba(20,26,20,.75);border:1px solid #55684c;border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;}
+  #colorChip{position:absolute;left:20px;bottom:20px;display:flex;align-items:center;gap:10px;pointer-events:auto;}
+  #bPaintMode{background:#1c2620;border:1px solid #3b5232;color:#cfe4c2;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;font-weight:700;}
+  #bPaintMode:hover{border-color:var(--acc);color:#d9ffb0;}
+  #bPaintMode.on{background:#31491f;border-color:var(--acc);color:#eaffcf;}
+  #colorChip .sw{width:34px;height:34px;border-radius:8px;border:2px solid #fff;box-shadow:0 2px 8px #000;}
+  #colorChip .lb{font-size:12px;color:#d6e6cc;text-shadow:0 1px 3px #000;}
+  #toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:26px;font-weight:800;color:#fff;
+         text-shadow:0 3px 12px #000;opacity:0;transition:opacity .3s;text-align:center;}
+  #subtoast{font-size:14px;color:#cfe0c2;font-weight:600;margin-top:4px;}
+  #blind{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 50%, #131a10 30%, #000 75%);z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+  #blind h2{font-size:34px;color:#d9ffb0;} #blind .n{font-size:80px;font-weight:900;color:#fff;}
+  #blind p{color:#93a88b;}
+
+  /* ------- paint panel (picker) ------- */
+  #painter{position:fixed;left:14px;top:14px;z-index:30;width:292px;background:rgba(12,16,13,.92);
+           border:1px solid #37462f;border-radius:10px;padding:12px;}
+  #painter h3{font-size:13px;color:#bfe39f;margin-bottom:8px;letter-spacing:1px;}
+  #wheelRow{display:flex;gap:10px;}
+  #wheel{border-radius:50%;cursor:crosshair;background:#000;}
+  #valbar,#alphabar{cursor:crosshair;border-radius:4px;}
+  #curColorBox{width:100%;height:26px;border-radius:6px;margin:8px 0 6px;border:1px solid #444;}
+  #swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:6px;}
+  .swb{width:100%;aspect-ratio:1;border-radius:4px;cursor:pointer;border:1px solid rgba(255,255,255,.15);}
+  .swb:hover{transform:scale(1.15);border-color:#fff;}
+  #recentRow{display:flex;gap:4px;margin-top:6px;}
+  .rsw{width:24px;height:24px;border-radius:4px;border:1px solid rgba(255,255,255,.2);cursor:pointer;}
+  #pickerCtl{display:flex;gap:6px;align-items:center;margin-top:8px;}
+  #hexIn{width:90px;font-family:Consolas,monospace;font-size:13px;padding:5px 7px;}
+  .tinyb{background:#1c2620;border:1px solid #3b5232;color:#cfe4c2;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:12px;}
+  .tinyb:hover{border-color:var(--acc);color:#d9ffb0;}
+  .tinyb.on{background:#31491f;border-color:var(--acc);color:#eaffcf;}
+  #painter label.srow{display:flex;align-items:center;gap:8px;font-size:12px;color:#a9bfa0;margin-top:7px;}
+  #painter input[type=range]{flex:1;accent-color:var(--acc);}
+  #paintHint{margin-top:9px;font-size:11.5px;color:#8ea287;line-height:1.5;}
+
+  #results{position:fixed;inset:0;z-index:38;display:flex;align-items:center;justify-content:center;background:rgba(3,7,5,.72);}
+  #results .panel{width:460px;text-align:center;}
+  #resTitle{font-size:34px;margin-bottom:4px;}
+  #resSub{color:#9db894;margin-bottom:14px;}
+  #resList{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto;margin-bottom:16px;}
+  #banner{position:fixed;top:0;left:0;right:0;z-index:60;background:#0d130d;color:#8ea287;font-size:11.5px;text-align:center;padding:3px;letter-spacing:.4px;}
+  #loading{position:fixed;inset:0;background:#05080a;z-index:80;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#9db894;}
+  .spin{width:44px;height:44px;border-radius:50%;border:4px solid #223322;border-top-color:var(--acc);animation:sp 1s linear infinite;}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="banner">CAMO CHAMELEON — an original fan-made tribute inspired by paint-camouflage hide &amp; seek games. Not affiliated with the original developers.</div>
+<canvas id="gl"></canvas>
+
+<div id="loading"><div class="spin"></div><div id="loadMsg">Loading engine…</div></div>
+
+<!-- ================= TITLE MENU ================= -->
+<div id="menu" class="hidden">
+  <div class="logo">
+    <h1>CAMO CHAMELE<span class="eye">🦎</span>N</h1>
+    <p>PAINT YOURSELF · HIDE ANYWHERE · <b>DON'T GET SPOTTED</b></p>
+  </div>
+  <div class="menuCol">
+    <button class="btn big acc" id="bSolo">▶ &nbsp;Play Solo (vs Bots)</button>
+    <button class="btn big" id="bHost">👥 &nbsp;Create Party</button>
+    <button class="btn big" id="bJoin">🔑 &nbsp;Join Party</button>
+    <button class="btn big" id="bHelp">❓ &nbsp;How to Play</button>
+    <button class="btn big" id="bSettings">⚙ &nbsp;Settings</button>
+  </div>
+</div>
+
+<!-- solo / host config -->
+<div id="cfg" class="sub hidden">
+  <div class="panel">
+    <h2 id="cfgTitle">Match Setup</h2>
+    <label class="row">Your name <input type="text" id="cfgName" maxlength="14" value="Player"></label>
+    <label class="row">Game mode
+      <select id="cfgMode">
+        <option value="classic">Classic Hide &amp; Seek</option>
+        <option value="infection">Multiplying Oni (Infection)</option>
+        <option value="studio">Paint Studio (free paint)</option>
+      </select></label>
+    <label class="row">Map
+      <select id="cfgMap">
+        <option value="mansion">Party Mansion</option>
+        <option value="farm">Funny Farm Room</option>
+      </select></label>
+    <label class="row">Your role
+      <select id="cfgRole">
+        <option value="hider">Hider (chameleon)</option>
+        <option value="seeker">Seeker</option>
+      </select></label>
+    <label class="row" id="rowBots">Bots <select id="cfgBots"><option>3</option><option>5</option><option selected>7</option><option>9</option></select></label>
+    <label class="row">Hide time <select id="cfgHide"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="90">90 s</option></select></label>
+    <label class="row">Seek time <select id="cfgSeek"><option value="90">90 s</option><option value="150" selected>150 s</option><option value="240">240 s</option></select></label>
+    <div class="subBtns"><button class="btn" id="cfgBack">Back</button><button class="btn acc" id="cfgGo">Start!</button></div>
+  </div>
+</div>
+
+<!-- party host lobby -->
+<div id="party" class="sub hidden">
+  <div class="panel">
+    <h2 id="partyTitle">Party Lobby</h2>
+    <p class="muted" id="partyHint">Share this code with friends — they pick “Join Party” and type it in:</p>
+    <div id="partyCode">·····</div>
+    <div id="lobbyList"></div>
+    <p class="muted" id="partyStatus">Waiting for players…</p>
+    <div class="subBtns">
+      <button class="btn danger" id="partyLeave">Leave</button>
+      <button class="btn acc hidden" id="partyStart">Start Match!</button>
+    </div>
+  </div>
+</div>
+
+<!-- join dialog -->
+<div id="join" class="sub hidden">
+  <div class="panel">
+    <h2>Join a Party</h2>
+    <label class="row">Your name <input type="text" id="joinName" maxlength="14" value="Player"></label>
+    <p class="muted">Enter the 5-letter party code:</p>
+    <input type="text" id="joinCode" maxlength="5" placeholder="ABCDE">
+    <p class="muted" id="joinStatus" style="margin-top:8px;"></p>
+    <div class="subBtns"><button class="btn" id="joinBack">Back</button><button class="btn acc" id="joinGo">Join</button></div>
+  </div>
+</div>
+
+<!-- help -->
+<div id="help" class="sub hidden">
+  <div class="panel">
+    <h2>How to Play</h2>
+    <p class="muted" style="margin-bottom:10px;">Hiders are white mannequins. Paint your body to melt into the room — your hiding spot, your pose, and above all your <b>art skills</b> decide if you survive!</p>
+    <table>
+      <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Move (+<kbd>Shift</kbd> run, <kbd>Space</kbd> jump)</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Paint Mode — orbit your body &amp; spray it</td></tr>
+      <tr><td><kbd>Mouse</kbd></td><td>Hold left button to spray / shoot</td></tr>
+      <tr><td><kbd>Right&nbsp;click</kbd> / <kbd>Alt</kbd></td><td>3D eyedropper — steal the color you aim at</td></tr>
+      <tr><td><kbd>R</kbd></td><td>Change pose (stand / crouch / lie down)</td></tr>
+      <tr><td><kbd>C</kbd></td><td>Crouch walk</td></tr>
+      <tr><td><kbd>1</kbd>–<kbd>8</kbd></td><td>Quick palette colors</td></tr>
+      <tr><td><kbd>Tab</kbd></td><td>Scoreboard / player list</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Release mouse / pause</td></tr>
+    </table>
+    <p class="muted" style="margin-top:10px;"><b>Classic:</b> survive until the timer runs out. <b>Multiplying Oni:</b> tagged hiders join the seekers — last chameleon standing wins!</p>
+    <div class="subBtns"><button class="btn" id="helpBack">Close</button></div>
+  </div>
+</div>
+
+<!-- settings -->
+<div id="settings" class="sub hidden">
+  <div class="panel">
+    <h2>Settings</h2>
+    <label class="row">Master volume <input type="range" id="setVol" min="0" max="100" value="70" style="width:150px;accent-color:var(--acc);"></label>
+    <label class="row">Mouse sensitivity <input type="range" id="setSens" min="2" max="20" value="8" style="width:150px;accent-color:var(--acc);"></label>
+    <label class="row">Music <input type="checkbox" id="setMusic" checked></label>
+    <label class="row">Show name tags <input type="checkbox" id="setTags" checked></label>
+    <div class="subBtns"><button class="btn" id="setBack">Close</button></div>
+  </div>
+</div>
+
+<!-- ================= HUD ================= -->
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div class="iconRow" id="hiderIcons"></div>
+    <div id="hourglass">
+      <div id="hgIcon">⏳</div>
+      <div id="timeLeft">0</div>
+      <div id="phaseLabel">—</div>
+      <div id="phaseLabelJp"></div>
+    </div>
+    <div class="iconRow" id="seekerIcons"></div>
+  </div>
+  <div id="crosshair">＋</div>
+  <div id="remain"><div class="n" id="remainN">0</div><div class="t">hiders left</div><div class="tj">残り人数</div></div>
+  <div id="sideKeys">
+    <div class="skey"><span id="skPose">pose</span><span class="k">R</span></div>
+    <div class="skey"><span>paint mode</span><span class="k">F</span></div>
+    <div class="skey"><span>eyedropper</span><span class="k">⎇</span></div>
+  </div>
+  <div id="colorChip"><button id="bPaintMode" title="switch between HIDE and PAINT &amp; HIDE (F)">🎨 Paint (F)</button><div class="sw" id="chipSw"></div><div class="lb" id="chipLb">#ffffff</div></div>
+  <div id="hints">
+    <span class="hint">LMB spray</span><span class="hint">F paint mode</span><span class="hint">R pose</span><span class="hint">Shift run</span>
+  </div>
+  <div id="toast"><div id="toastMain"></div><div id="subtoast"></div></div>
+</div>
+
+<!-- seeker blindfold during hide phase -->
+<div id="blind" class="hidden">
+  <h2>Seekers are counting…</h2>
+  <div class="n" id="blindN">60</div>
+  <p>Hiders are painting themselves right now. No peeking! 🙈</p>
+</div>
+
+<!-- paint mode panel -->
+<div id="painter" class="hidden">
+  <h3>🎨 PAINT — sRGB preview</h3>
+  <div id="wheelRow">
+    <canvas id="wheel" width="170" height="170"></canvas>
+    <canvas id="valbar" width="26" height="170"></canvas>
+    <canvas id="alphabar" width="26" height="170"></canvas>
+  </div>
+  <div id="curColorBox"></div>
+  <div id="pickerCtl">
+    <input type="text" id="hexIn" value="#FFFFFF">
+    <button class="tinyb" id="bDrop" title="3D eyedropper (Alt)">💉 3D</button>
+    <button class="tinyb" id="bReset" title="reset body to white">⬜ reset</button>
+  </div>
+  <div id="swatches"></div>
+  <div id="recentRow"></div>
+  <label class="srow">brush <input type="range" id="brushSize" min="4" max="40" value="14"><span id="brushLb">14</span></label>
+  <label class="srow">metallic <input type="range" id="metalR" min="0" max="100" value="0"></label>
+  <label class="srow">roughness <input type="range" id="roughR" min="0" max="100" value="74"></label>
+  <div id="paintHint">Drag on your body to spray. Scroll = zoom, RMB-drag = orbit.<br>Press <b>F</b> to go back to the game.</div>
+</div>
+
+<!-- results -->
+<div id="results" class="sub hidden">
+  <div class="panel">
+    <div id="resTitle">HIDERS WIN!</div>
+    <div id="resSub">the chameleons were never seen…</div>
+    <div id="resList"></div>
+    <div class="subBtns" style="justify-content:center;">
+      <button class="btn" id="resMenu">Main Menu</button>
+      <button class="btn acc" id="resAgain">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/picker.js"></script>
+<script src="js/character.js"></script>
+<script src="js/world.js"></script>
+<script src="js/bots.js"></script>
+<script src="js/net.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
