@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MECCHA CHAMELEON Mini</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="/meccha-chameleon-comparison/grok/assets/index-Bpp8FfGc.js"></script>
+  <link rel="stylesheet" crossorigin href="/meccha-chameleon-comparison/grok/assets/index-DHod2TYl.css">
+</head>
+<body>
+  <div id="app">
+    <!-- TITLE / MAIN MENU -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-bg"></div>
+      <div class="menu-vignette"></div>
+      <div class="menu-content">
+        <div class="logo-wrap">
+          <div class="logo-mannequin" aria-hidden="true">
+            <div class="mm-head"></div>
+            <div class="mm-body"></div>
+            <div class="mm-arm l"></div>
+            <div class="mm-arm r"></div>
+            <div class="mm-leg l"></div>
+            <div class="mm-leg r"></div>
+            <div class="mm-face">◕‿◕</div>
+          </div>
+          <h1 class="logo-title">
+            <span class="logo-line">MECCHA</span>
+            <span class="logo-line">CHAMELEON</span>
+          </h1>
+          <p class="logo-sub">MINI · Paint · Hide · Seek</p>
+        </div>
+
+        <div class="menu-panel">
+          <label class="field">
+            <span>Your Name</span>
+            <input id="player-name" type="text" maxlength="16" placeholder="Chameleon" value="Player" />
+          </label>
+
+          <button class="btn primary big" data-action="solo">▶  Play Solo vs Bots</button>
+          <button class="btn accent big" data-action="party">✦  Custom Party</button>
+          <button class="btn ghost" data-action="how">How to Play</button>
+        </div>
+
+        <p class="credit">Fan-inspired mini tribute · Not affiliated with the original Steam game</p>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY -->
+    <section id="screen-how" class="screen">
+      <div class="panel-card wide">
+        <h2>How to Play</h2>
+        <div class="how-grid">
+          <div>
+            <h3>🎨 Hiders</h3>
+            <ul>
+              <li><b>WASD</b> move · <b>Mouse</b> look · <b>Space</b> jump</li>
+              <li><b>F</b> paint mode — paint your white body to blend in</li>
+              <li><b>E</b> eyedropper — sample a color from the world</li>
+              <li><b>R</b> cycle poses (stand / crouch / lie)</li>
+              <li><b>Ctrl</b> crouch · scroll brush size</li>
+              <li>Hide until the timer ends. Don't get tagged!</li>
+            </ul>
+          </div>
+          <div>
+            <h3>🔫 Seekers</h3>
+            <ul>
+              <li>Hold a colorful <b>paint gun</b></li>
+              <li><b>Left click</b> shoot paint to tag hiders</li>
+              <li>Find everyone before time runs out</li>
+              <li>Look carefully — good painters vanish into walls & props</li>
+            </ul>
+          </div>
+          <div>
+            <h3>🎮 Modes</h3>
+            <ul>
+              <li><b>Solo</b> — play as Hider or Seeker vs bots</li>
+              <li><b>Party</b> — host a room, share a 6-letter code</li>
+              <li>Friends join from any browser with the code</li>
+              <li>Maps: Manor · Freezer · Farm · Brick Loft</li>
+            </ul>
+          </div>
+        </div>
+        <button class="btn primary" data-action="back-menu">← Back</button>
+      </div>
+    </section>
+
+    <!-- SOLO SETUP -->
+    <section id="screen-solo" class="screen">
+      <div class="panel-card">
+        <h2>Solo vs Bots</h2>
+        <div class="role-picks">
+          <button class="role-card" data-role="hider">
+            <div class="role-icon hider">🎨</div>
+            <strong>Play as Hider</strong>
+            <span>Paint & camouflage. Survive the seeker bots.</span>
+          </button>
+          <button class="role-card" data-role="seeker">
+            <div class="role-icon seeker">🔫</div>
+            <strong>Play as Seeker</strong>
+            <span>Hunt with the paint gun. Spot fake props.</span>
+          </button>
+        </div>
+        <label class="field">
+          <span>Bot Hiders</span>
+          <input id="bot-count" type="range" min="2" max="8" value="5" />
+          <span class="range-val" id="bot-count-val">5</span>
+        </label>
+        <label class="field">
+          <span>Map</span>
+          <select id="solo-map">
+            <option value="manor">Manor Hall</option>
+            <option value="freezer">Cold Freezer</option>
+            <option value="farm">Farm Barn</option>
+            <option value="brick">Brick Loft</option>
+          </select>
+        </label>
+        <div class="row">
+          <button class="btn ghost" data-action="back-menu">← Back</button>
+          <button class="btn primary" id="start-solo" disabled>Start Match</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARTY LOBBY -->
+    <section id="screen-party" class="screen">
+      <div class="panel-card wide">
+        <h2>Custom Party</h2>
+        <div class="party-split">
+          <div class="party-col">
+            <h3>Host a Room</h3>
+            <label class="field">
+              <span>Map</span>
+              <select id="party-map">
+                <option value="manor">Manor Hall</option>
+                <option value="freezer">Cold Freezer</option>
+                <option value="farm">Farm Barn</option>
+                <option value="brick">Brick Loft</option>
+              </select>
+            </label>
+            <button class="btn accent" id="host-party">Create Party Code</button>
+            <div id="host-code-box" class="code-box hidden">
+              <span>Share this code</span>
+              <div class="party-code" id="party-code-display">------</div>
+              <button class="btn ghost small" id="copy-code">Copy</button>
+            </div>
+          </div>
+          <div class="party-divider">or</div>
+          <div class="party-col">
+            <h3>Join Friends</h3>
+            <label class="field">
+              <span>Party Code</span>
+              <input id="join-code" type="text" maxlength="6" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:.2em;text-align:center;font-size:1.4rem" />
+            </label>
+            <button class="btn primary" id="join-party">Join Party</button>
+          </div>
+        </div>
+
+        <div id="lobby-box" class="lobby-box hidden">
+          <div class="lobby-head">
+            <h3>Lobby <span id="lobby-code-tag"></span></h3>
+            <span id="lobby-status">Waiting…</span>
+          </div>
+          <ul id="lobby-players" class="lobby-players"></ul>
+          <div class="row">
+            <label class="check"><input type="checkbox" id="want-seeker" /> Prefer Seeker</label>
+            <button class="btn ghost" id="leave-party">Leave</button>
+            <button class="btn primary" id="start-party" disabled>Start Game (Host)</button>
+          </div>
+          <p class="hint">Tip: open another browser tab, join with the same code to test multiplayer locally.</p>
+        </div>
+
+        <button class="btn ghost" data-action="back-menu" style="margin-top:1rem">← Menu</button>
+      </div>
+    </section>
+
+    <!-- GAME HUD -->
+    <section id="screen-game" class="screen">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Crosshair -->
+      <div id="crosshair" class="crosshair"></div>
+
+      <!-- Top timer -->
+      <div id="hud-timer" class="hud-timer">
+        <div class="hourglass">⌛</div>
+        <div class="timer-num" id="timer-num">90</div>
+        <div class="timer-label" id="timer-label">Hide time</div>
+      </div>
+
+      <!-- Team pips -->
+      <div id="hud-teams" class="hud-teams">
+        <div class="pips hiders" id="pips-hiders"></div>
+        <div class="pips seekers" id="pips-seekers"></div>
+      </div>
+
+      <!-- Side tools (hider) -->
+      <div id="hud-tools" class="hud-tools">
+        <div class="tool" data-tip="Chat"><span>💬</span><kbd>T</kbd></div>
+        <div class="tool" data-tip="Pose"><span>🧍</span><kbd>R</kbd></div>
+        <div class="tool active" data-tip="Paint Mode"><span>🎨</span><kbd>F</kbd></div>
+        <div class="tool" data-tip="Eyedropper"><span>💧</span><kbd>E</kbd></div>
+        <div class="tool" data-tip="Brush Size"><span>⭕</span><kbd>Scrl</kbd></div>
+      </div>
+
+      <!-- Paint palette panel -->
+      <div id="paint-panel" class="paint-panel hidden">
+        <div class="paint-header">
+          <span>Palette</span>
+          <button id="close-paint" class="icon-btn">✕</button>
+        </div>
+        <canvas id="color-wheel" width="160" height="160"></canvas>
+        <div class="swatches" id="swatches"></div>
+        <div class="brush-row">
+          <label>Brush <input type="range" id="brush-size" min="4" max="48" value="18" /></label>
+          <div class="color-preview" id="color-preview"></div>
+        </div>
+        <button type="button" class="btn accent small" id="fill-body" style="width:100%;margin-top:8px">Fill body</button>
+        <p class="paint-hint">LMB paint body · E sample world · F toggle · Fill for full camouflage</p>
+      </div>
+
+      <!-- Bottom controls hint -->
+      <div id="hud-controls" class="hud-controls">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>Space</kbd> Jump</span>
+        <span><kbd>Ctrl</kbd> Crouch</span>
+        <span><kbd>Shift</kbd> Sprint</span>
+      </div>
+
+      <!-- Remaining -->
+      <div id="hud-remaining" class="hud-remaining">
+        <span class="rem-label">Remaining</span>
+        <span class="rem-num" id="remaining-num">0</span>
+      </div>
+
+      <!-- Role badge -->
+      <div id="role-badge" class="role-badge">HIDER</div>
+
+      <!-- Paint gun ammo / mode for seeker -->
+      <div id="gun-hint" class="gun-hint hidden">LMB · Fire paint tag</div>
+
+      <!-- Phase banner -->
+      <div id="phase-banner" class="phase-banner hidden"></div>
+
+      <!-- Pause / esc -->
+      <div id="pause-menu" class="pause-menu hidden">
+        <h2>Paused</h2>
+        <button class="btn primary" id="resume-btn">Resume</button>
+        <button class="btn ghost" id="quit-btn">Quit to Menu</button>
+      </div>
+
+      <!-- Results -->
+      <div id="results" class="results hidden">
+        <h2 id="results-title">Round Over</h2>
+        <p id="results-sub"></p>
+        <div id="results-list"></div>
+        <div class="row">
+          <button class="btn primary" id="results-again">Play Again</button>
+          <button class="btn ghost" id="results-menu">Menu</button>
+        </div>
+      </div>
+
+      <!-- Pointer lock prompt -->
+      <div id="click-to-play" class="click-to-play hidden">
+        <div>
+          <p>Click here to play</p>
+          <span>WASD move · Mouse look · Esc releases mouse</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    <div id="loading" class="loading hidden">
+      <div class="load-spinner"></div>
+      <p>Loading match…</p>
+    </div>
+  </div>
+
+</body>
+</html>
+

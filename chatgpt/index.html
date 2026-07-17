@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17132b" />
+    <title>Blend Blitz</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section id="menu" class="screen menu-screen" aria-labelledby="game-title">
+        <div class="menu-art art-one"></div>
+        <div class="menu-art art-two"></div>
+        <div class="brand-lockup">
+          <p class="eyebrow">ORIGINAL MINI ARENA GAME</p>
+          <h1 id="game-title">BLEND <span>BLITZ</span></h1>
+          <p class="tagline">Paint. Pose. Vanish.</p>
+        </div>
+
+        <section class="mode-panel" aria-label="Game modes">
+          <button class="mode-card featured" data-start="blend">
+            <span class="mode-icon">✦</span>
+            <span><strong>Blend Run</strong><small>Hide from a clever seeker bot</small></span>
+            <b>SOLO</b>
+          </button>
+          <button class="mode-card" data-start="spotter">
+            <span class="mode-icon">◉</span>
+            <span><strong>Spotter Sprint</strong><small>Find all the disguised bots</small></span>
+            <b>SOLO</b>
+          </button>
+          <button class="mode-card" id="partyButton">
+            <span class="mode-icon">⌁</span>
+            <span><strong>Party Lab</strong><small>Create a browser-local room</small></span>
+            <b>LOCAL</b>
+          </button>
+        </section>
+
+        <div class="map-selector" aria-label="Arena selection">
+          <p>CHOOSE AN ARENA</p>
+          <div id="mapChoices" class="map-choices"></div>
+        </div>
+        <button id="howToButton" class="text-button">HOW TO PLAY <span>→</span></button>
+      </section>
+
+      <section id="party" class="screen overlay-screen hidden" aria-labelledby="party-title">
+        <button class="close-button" data-close="party" aria-label="Close party menu">×</button>
+        <div class="dialog party-dialog">
+          <p class="eyebrow">PARTY LAB</p>
+          <h2 id="party-title">Bring a friend to the hideout</h2>
+          <p class="muted">Party Lab is a co-op Blend Run for tabs in the same browser profile. For friends on separate devices, host this game with a real-time server.</p>
+          <div class="party-actions">
+            <button id="createRoom" class="primary-button">CREATE ROOM</button>
+            <label class="join-field">ROOM CODE<input id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" /></label>
+            <button id="joinRoom" class="secondary-button">JOIN ROOM</button>
+          </div>
+          <div id="roomCard" class="room-card hidden">
+            <span>YOUR ROOM CODE</span>
+            <strong id="roomCode">------</strong>
+            <p id="roomStatus">Waiting for another tab…</p>
+            <button id="partyStart" class="primary-button">START A LOCAL ROUND</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="help" class="screen overlay-screen hidden" aria-labelledby="help-title">
+        <button class="close-button" data-close="help" aria-label="Close instructions">×</button>
+        <div class="dialog help-dialog">
+          <p class="eyebrow">FIELD NOTES</p>
+          <h2 id="help-title">Win the colour game</h2>
+          <div class="instructions">
+            <div><kbd>W A S D</kbd><span>Move around the arena</span></div>
+            <div><kbd>MOUSE</kbd><span>Hold to spray a colour sampled from where you aim</span></div>
+            <div><kbd>SPACE</kbd><span>Strike a tiny pose for a stealth boost</span></div>
+            <div><kbd>Q</kbd><span>Drop a noisy decoy and slip away</span></div>
+          </div>
+          <p class="muted">In Blend Run, stay hidden until time runs out. In Spotter Sprint, click each camouflaged bot before the clock hits zero.</p>
+          <button class="primary-button" data-close="help">GOT IT</button>
+        </div>
+      </section>
+
+      <section id="game" class="screen game-screen hidden" aria-label="Blend Blitz game">
+        <canvas id="gameCanvas" width="1280" height="720"></canvas>
+        <div class="hud top-hud">
+          <div class="hud-chip timer-chip"><span>ROUND</span><strong id="timer">01:15</strong></div>
+          <div class="hud-chip objective-chip"><span id="objectiveLabel">BLEND METER</span><strong id="objectiveValue">100%</strong></div>
+          <button id="soundButton" class="sound-button" aria-label="Toggle sound">♬</button>
+        </div>
+        <div class="hud lower-hud">
+          <div class="control-hint"><span class="keycap">WASD</span> MOVE <span class="keycap">SPACE</span> POSE <span class="keycap">Q</span> DECOY</div>
+          <button id="quitButton" class="quit-button">QUIT ROUND</button>
+        </div>
+        <div id="readyBanner" class="ready-banner">GET READY</div>
+        <div id="result" class="result-card hidden" aria-live="polite">
+          <p id="resultKicker" class="eyebrow">ROUND COMPLETE</p>
+          <h2 id="resultTitle">YOU BLENDED IN!</h2>
+          <p id="resultCopy">A spectacularly sneaky performance.</p>
+          <div class="result-actions">
+            <button id="againButton" class="primary-button">PLAY AGAIN</button>
+            <button id="menuButton" class="secondary-button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
